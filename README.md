@@ -53,5 +53,3 @@ Ejecuta los comandos desde la carpeta que contiene `pubspec.yaml`. Usa un teléf
 `DatabaseHelper` abre `labcontrol.db` en el directorio privado de bases de datos de la aplicación en Android, obtenido con `getDatabasesPath()`. SQLite crea la tabla `equipos` la primera vez que se abre la base. Los registros se conservan al cerrar y volver a abrir LabControl.
 
 **Cada instalación tiene su propia base SQLite.** GitHub comparte el código y la configuración del proyecto. Los registros de una instalación permanecen en ese dispositivo.
-
-Consulta el [informe técnico](docs/INFORME_LABCONTROL.md) para ver la arquitectura, las validaciones y los resultados de las pruebas.
