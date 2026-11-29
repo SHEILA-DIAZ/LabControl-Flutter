@@ -23,7 +23,7 @@ class EquipmentIcon extends StatelessWidget {
       width: size,
       decoration: BoxDecoration(
         color: colors.primaryContainer,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
       ),
       alignment: Alignment.center,
       child: Icon(icon, size: size * 0.55, color: colors.onPrimaryContainer),

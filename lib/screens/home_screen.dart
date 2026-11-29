@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/labcontrol_theme.dart';
+
 import '../database/database_helper.dart';
 import '../models/equipo.dart';
 import '../widgets/empty_state.dart';
@@ -46,56 +48,72 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
     return Scaffold(
-      backgroundColor: colors.surface,
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.primary,
-                borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(36),
+              decoration: const BoxDecoration(
+                gradient: LabColors.headerGradient,
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(32),
                 ),
               ),
               child: SafeArea(
                 bottom: false,
-                minimum: const EdgeInsets.fromLTRB(24, 28, 24, 36),
+                minimum: const EdgeInsets.fromLTRB(24, 24, 24, 30),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: _contentWidth),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: colors.primaryContainer,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Icon(
-                                Icons.devices_rounded,
-                                size: 32,
-                                color: colors.onPrimaryContainer,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'ESPACIO DE TRABAJO',
+                                style: TextStyle(
+                                  color: Color(0xFFADE3DE),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.5,
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 8),
+                              Text(
+                                HomeScreen.title,
+                                style: theme.textTheme.displaySmall?.copyWith(
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Cada equipo, en su lugar.',
+                                style: TextStyle(
+                                  color: Color(0xFFD5E7ED),
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 18),
-                          Text(
-                            HomeScreen.title,
-                            style: theme.textTheme.displaySmall?.copyWith(
-                              color: colors.onPrimary,
-                              fontWeight: FontWeight.w800,
-                            ),
+                        ),
+                        const SizedBox(width: 16),
+                        Container(
+                          padding: const EdgeInsets.all(15),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF276777),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFF458594)),
                           ),
-                        ],
-                      ),
+                          child: const Icon(
+                            Icons.devices_rounded,
+                            color: Color(0xFFB2F3E4),
+                            size: 30,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -103,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             SafeArea(
               top: false,
-              minimum: const EdgeInsets.all(24),
+              minimum: const EdgeInsets.fromLTRB(20, 24, 20, 28),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: _contentWidth),
@@ -111,7 +129,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       WelcomeCard(onExplore: _abrirInventario),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 24),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, bottom: 12),
+                        child: Text(
+                          'Tu laboratorio de un vistazo',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
                       FutureBuilder<List<Equipo>>(
                         future: _equipos,
                         builder: (context, snapshot) {

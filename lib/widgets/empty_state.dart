@@ -26,7 +26,18 @@ class EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 36, color: theme.colorScheme.onPrimaryContainer),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Icon(
+                  icon,
+                  size: 36,
+                  color: theme.colorScheme.onPrimaryContainer,
+                ),
+              ),
               const SizedBox(height: 12),
               Text(
                 title,
@@ -35,7 +46,11 @@ class EmptyState extends StatelessWidget {
               ),
               if (message case final texto?) ...[
                 const SizedBox(height: 8),
-                Text(texto, textAlign: TextAlign.center),
+                Text(
+                  texto,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                ),
               ],
               if (action case final boton?) ...[
                 const SizedBox(height: 16),
