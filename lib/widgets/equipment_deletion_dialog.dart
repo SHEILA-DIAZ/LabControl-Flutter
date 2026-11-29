@@ -64,6 +64,8 @@ class _EquipmentDeletionDialogState extends State<_EquipmentDeletionDialog> {
       canPop: !_eliminando,
       child: AlertDialog(
         scrollable: true,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        icon: Icon(Icons.delete_outline_rounded, color: colors.error, size: 32),
         title: const Text('Eliminar equipo'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
