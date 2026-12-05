@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../database/database_helper.dart';
+import '../data/equipment_repository.dart';
 
 Future<bool> confirmarEliminacion(
   BuildContext context, {
-  required DatabaseHelper database,
+  required EquipmentRepository database,
   required int id,
 }) async {
   final filas = await showDialog<int>(

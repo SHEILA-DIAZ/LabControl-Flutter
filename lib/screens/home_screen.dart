@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../database/database_helper.dart';
+import '../data/equipment_repository.dart';
 import '../models/equipo.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/summary_card.dart';
@@ -11,7 +11,7 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.database});
 
   static const title = 'LabControl';
-  final DatabaseHelper database;
+  final EquipmentRepository database;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();

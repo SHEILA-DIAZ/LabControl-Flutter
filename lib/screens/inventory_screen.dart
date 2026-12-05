@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../database/database_helper.dart';
+import '../data/equipment_repository.dart';
 import '../models/equipo.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/equipment_card.dart';
@@ -11,7 +11,7 @@ import 'equipment_form_screen.dart';
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key, required this.database});
 
-  final DatabaseHelper database;
+  final EquipmentRepository database;
 
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();

@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../database/database_helper.dart';
+import '../data/equipment_repository.dart';
+import '../data/rest_equipment_repository.dart';
 import '../models/equipo.dart';
 
 class EquipmentFormScreen extends StatefulWidget {
   const EquipmentFormScreen({super.key, required this.database, this.equipo});
 
-  final DatabaseHelper database;
+  final EquipmentRepository database;
   final Equipo? equipo;
 
   @override
@@ -91,8 +92,10 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
         ),
       );
       Navigator.of(context).pop();
-    } on DatabaseException catch (error) {
-      if (error.isUniqueConstraintError('equipos.codigo')) {
+    } catch (error) {
+      if ((error is DatabaseException &&
+              error.isUniqueConstraintError('equipos.codigo')) ||
+          (error is EquipmentApiException && error.status == 409)) {
         if (!mounted) return;
         setState(() {
           _guardando = false;
@@ -102,8 +105,6 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
       } else {
         _mostrarError('No se pudo guardar el equipo. Inténtalo de nuevo.');
       }
-    } catch (_) {
-      _mostrarError('No se pudo guardar el equipo. Inténtalo de nuevo.');
     }
   }
 

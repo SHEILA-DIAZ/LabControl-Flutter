@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../database/database_helper.dart';
+import '../data/equipment_repository.dart';
 import '../models/equipo.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/equipment_deletion_dialog.dart';
@@ -15,7 +15,7 @@ class EquipmentDetailScreen extends StatefulWidget {
     required this.id,
   });
 
-  final DatabaseHelper database;
+  final EquipmentRepository database;
   final int id;
 
   @override

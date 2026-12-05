@@ -1,9 +1,10 @@
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
+import '../data/equipment_repository.dart';
 import '../models/equipo.dart';
 
-class DatabaseHelper {
+class DatabaseHelper implements EquipmentRepository {
   DatabaseHelper({this._factory, this._databasePath});
 
   static final instance = DatabaseHelper();
