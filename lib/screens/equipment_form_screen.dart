@@ -4,6 +4,8 @@ import 'package:sqflite/sqflite.dart';
 import '../data/equipment_repository.dart';
 import '../data/rest_equipment_repository.dart';
 import '../models/equipo.dart';
+import '../theme/labcontrol_theme.dart';
+import '../widgets/section_heading.dart';
 
 class EquipmentFormScreen extends StatefulWidget {
   const EquipmentFormScreen({super.key, required this.database, this.equipo});
@@ -138,7 +140,15 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
     key: key,
     controller: controller,
     enabled: !_guardando,
-    decoration: InputDecoration(labelText: etiqueta),
+    decoration: InputDecoration(
+      labelText: etiqueta,
+      prefixIcon: Icon(switch (etiqueta) {
+        'Código' => Icons.qr_code_2_rounded,
+        'Nombre' => Icons.devices_other_rounded,
+        'Ubicación' => Icons.place_outlined,
+        _ => Icons.edit_outlined,
+      }),
+    ),
     forceErrorText: error,
     textInputAction: TextInputAction.next,
     onChanged: onChanged,
@@ -155,7 +165,7 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
     return PopScope(
       canPop: !_guardando,
       child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: LabColors.background,
         appBar: AppBar(
           title: Text(_editando ? 'Editar equipo' : 'Registrar equipo'),
         ),
@@ -171,6 +181,46 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      Container(
+                        padding: const EdgeInsets.all(22),
+                        decoration: BoxDecoration(
+                          gradient: LabColors.headerGradient,
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              _editando
+                                  ? Icons.edit_note_rounded
+                                  : Icons.add_circle_outline_rounded,
+                              size: 28,
+                              color: const Color(0xFFB2F3E4),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              _editando
+                                  ? 'Actualiza sus datos'
+                                  : 'Un nuevo equipo, todo en orden',
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Completa los campos obligatorios. Solo la descripción es opcional.',
+                              style: TextStyle(
+                                color: Color(0xFFD5E7ED),
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      const SectionHeading(
+                        title: 'Identificación',
+                        icon: Icons.badge_outlined,
+                      ),
                       _campoObligatorio(
                         key: _codigoKey,
                         controller: _codigo,
@@ -196,6 +246,7 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
                         isExpanded: true,
                         decoration: const InputDecoration(
                           labelText: 'Categoría',
+                          prefixIcon: Icon(Icons.category_outlined),
                         ),
                         items: [
                           for (final categoria in categorias)
@@ -212,11 +263,18 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
                             : 'Selecciona una categoría.',
                       ),
                       const SizedBox(height: 16),
+                      const SectionHeading(
+                        title: 'Estado y ubicación',
+                        icon: Icons.place_outlined,
+                      ),
                       DropdownButtonFormField<String>(
                         key: const ValueKey('estado-equipo'),
                         initialValue: _estado,
                         isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Estado'),
+                        decoration: const InputDecoration(
+                          labelText: 'Estado',
+                          prefixIcon: Icon(Icons.radio_button_checked_rounded),
+                        ),
                         items: [
                           for (final estado in Equipo.estados)
                             DropdownMenuItem(
@@ -240,6 +298,10 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
                         mensaje: 'Ingresa la ubicación.',
                       ),
                       const SizedBox(height: 16),
+                      const SectionHeading(
+                        title: 'Notas adicionales',
+                        icon: Icons.notes_rounded,
+                      ),
                       TextFormField(
                         controller: _descripcion,
                         enabled: !_guardando,
@@ -247,6 +309,7 @@ class _EquipmentFormScreenState extends State<EquipmentFormScreen> {
                         maxLines: 5,
                         decoration: const InputDecoration(
                           labelText: 'Descripción (opcional)',
+                          prefixIcon: Icon(Icons.notes_outlined),
                           alignLabelWithHint: true,
                         ),
                       ),

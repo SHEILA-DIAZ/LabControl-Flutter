@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/equipment_repository.dart';
 import '../models/equipo.dart';
+import '../theme/labcontrol_theme.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/equipment_card.dart';
 import '../widgets/equipment_deletion_dialog.dart';
@@ -148,12 +149,28 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Encuentra el equipo que necesitas',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          const Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Consulta, filtra y administra tu inventario.',
+                              style: TextStyle(color: LabColors.muted),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
                           TextField(
                             key: const ValueKey('buscar-equipos'),
                             textInputAction: TextInputAction.search,
                             decoration: const InputDecoration(
                               labelText: 'Buscar por código o nombre',
-                              prefixIcon: Icon(Icons.search),
+                              prefixIcon: Icon(Icons.search_rounded),
                             ),
                             onChanged: (texto) => setState(
                               () => _busqueda = texto.trim().toLowerCase(),

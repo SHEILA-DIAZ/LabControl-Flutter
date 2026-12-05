@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/equipment_repository.dart';
 import '../models/equipo.dart';
+import '../theme/labcontrol_theme.dart';
+import '../widgets/section_heading.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/equipment_deletion_dialog.dart';
 import '../widgets/equipment_icon.dart';
@@ -105,6 +107,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Card(
+                        color: LabColors.navy,
                         child: Padding(
                           padding: const EdgeInsets.all(20),
                           child: Column(
@@ -117,12 +120,17 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
                               const SizedBox(height: 16),
                               Text(
                                 equipo.codigo,
-                                style: theme.textTheme.labelLarge,
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: const Color(0xFFADE3DE),
+                                  letterSpacing: 0.8,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 equipo.nombre,
-                                style: theme.textTheme.headlineSmall,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  color: Colors.white,
+                                ),
                               ),
                               const SizedBox(height: 12),
                               StatusBadge(estado: equipo.estado),
@@ -130,7 +138,11 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 24),
+                      const SectionHeading(
+                        title: 'Información del equipo',
+                        icon: Icons.info_outline_rounded,
+                      ),
                       Card(
                         child: Padding(
                           padding: const EdgeInsets.all(20),
@@ -190,9 +202,13 @@ class _Dato extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(etiqueta, style: Theme.of(context).textTheme.labelLarge),
+        Text(
+          etiqueta.toUpperCase(),
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: LabColors.muted, letterSpacing: 0.8),
+        ),
         const SizedBox(height: 4),
-        Text(valor),
+        Text(valor, style: Theme.of(context).textTheme.bodyLarge),
       ],
     );
   }
