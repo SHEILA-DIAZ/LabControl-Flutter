@@ -81,6 +81,29 @@ void main() {
     });
   }
 
+  pruebaWidgets('Registra préstamo y devolución desde el detalle', (
+    tester,
+  ) async {
+    final id = await database.insertarEquipo(_laptop);
+    await _abrirDetalle(tester, database);
+
+    final prestamo = find.text('Registrar préstamo');
+    await tester.ensureVisible(prestamo);
+    await tester.tap(prestamo);
+    await tester.pumpAndSettle();
+    expect((await database.obtenerEquipoPorId(id))!.estado, Equipo.prestado);
+    expect(find.text('Enviar a mantenimiento'), findsNothing);
+
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    final devolucion = find.text('Registrar devolución');
+    await tester.ensureVisible(devolucion);
+    await tester.tap(devolucion);
+    await tester.pumpAndSettle();
+    expect((await database.obtenerEquipoPorId(id))!.estado, Equipo.disponible);
+    expect(find.text('Registrar préstamo'), findsOneWidget);
+  });
+
   pruebaWidgets('Muestra la pantalla de bienvenida', (tester) async {
     final tercerEquipo = _laptop.copyWith(
       codigo: 'LAB-003',

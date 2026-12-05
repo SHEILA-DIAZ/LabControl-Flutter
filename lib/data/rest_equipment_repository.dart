@@ -18,7 +18,11 @@ class RestEquipmentRepository implements EquipmentRepository {
 
   final Uri _baseUrl;
 
-  Future<Object?> _request(String method, {int? id, Equipo? equipo}) async {
+  Future<Object?> _request(
+    String method, {
+    int? id,
+    Map<String, Object?>? data,
+  }) async {
     const timeout = Duration(seconds: 10);
     final client = HttpClient()..connectionTimeout = timeout;
     try {
@@ -26,9 +30,9 @@ class RestEquipmentRepository implements EquipmentRepository {
         final uri = _baseUrl.resolve(id == null ? 'equipos' : 'equipos/$id');
         final request = await client.openUrl(method, uri);
         request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-        if (equipo != null) {
+        if (data != null) {
           request.headers.contentType = ContentType.json;
-          request.add(utf8.encode(jsonEncode(equipo.toMap()..remove('id'))));
+          request.add(utf8.encode(jsonEncode(data)));
         }
         final response = await request.close();
         final body = await utf8.decoder.bind(response).join();
@@ -44,7 +48,7 @@ class RestEquipmentRepository implements EquipmentRepository {
 
   @override
   Future<int> insertarEquipo(Equipo equipo) async {
-    final data = await _request('POST', equipo: equipo);
+    final data = await _request('POST', data: equipo.toMap()..remove('id'));
     return Equipo.fromMap(data as Map<String, Object?>).id!;
   }
 
@@ -69,7 +73,7 @@ class RestEquipmentRepository implements EquipmentRepository {
 
   Future<int> _mutate(String method, int id, {Equipo? equipo}) async {
     try {
-      await _request(method, id: id, equipo: equipo);
+      await _request(method, id: id, data: equipo?.toMap());
       return 1;
     } on EquipmentApiException catch (error) {
       if (error.status == 404) return 0;
@@ -86,4 +90,19 @@ class RestEquipmentRepository implements EquipmentRepository {
 
   @override
   Future<int> eliminarEquipo(int id) => _mutate('DELETE', id);
+
+  @override
+  Future<bool> cambiarEstado(int id, String anterior, String nuevo) async {
+    try {
+      await _request(
+        'PATCH',
+        id: id,
+        data: {'anterior': anterior, 'estado': nuevo},
+      );
+      return true;
+    } on EquipmentApiException catch (error) {
+      if (error.status == 409) return false;
+      rethrow;
+    }
+  }
 }

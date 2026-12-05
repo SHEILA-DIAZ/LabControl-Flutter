@@ -6,4 +6,5 @@ abstract interface class EquipmentRepository {
   Future<Equipo?> obtenerEquipoPorId(int id);
   Future<int> actualizarEquipo(Equipo equipo);
   Future<int> eliminarEquipo(int id);
+  Future<bool> cambiarEstado(int id, String anterior, String nuevo);
 }

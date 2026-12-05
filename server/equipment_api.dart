@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:labcontrol/data/equipment_repository.dart';
 import 'package:labcontrol/models/equipo.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 
 Future<HttpServer> serveEquipment(
   EquipmentRepository repository, {
@@ -36,7 +36,7 @@ Future<void> _handle(
       send(404, {'error': 'Ruta desconocida'});
       return;
     }
-    final allowed = id == null ? 'GET, POST' : 'GET, PUT, DELETE';
+    final allowed = id == null ? 'GET, POST' : 'GET, PUT, PATCH, DELETE';
     if (!allowed.split(', ').contains(request.method)) {
       response.headers.set(HttpHeaders.allowHeader, allowed);
       send(405, {'error': 'Método no permitido'});
@@ -67,6 +67,23 @@ Future<void> _handle(
           count == 0 ? 404 : 200,
           count == 0 ? {'error': 'Equipo inexistente'} : equipo.toMap(),
         );
+      case 'PATCH':
+        final data = await _readJson(request);
+        final previous = data['anterior'];
+        final next = data['estado'];
+        if (previous is! String ||
+            next is! String ||
+            !Equipo.estados.contains(previous) ||
+            !Equipo.estados.contains(next) ||
+            previous == next ||
+            (previous != Equipo.disponible && next != Equipo.disponible)) {
+          throw const FormatException();
+        }
+        final changed = await repository.cambiarEstado(id!, previous, next);
+        send(
+          changed ? 204 : 409,
+          changed ? null : {'error': 'El equipo cambió. Actualiza el detalle.'},
+        );
       case 'DELETE':
         final count = await repository.eliminarEquipo(id!);
         send(
@@ -92,6 +109,16 @@ Future<void> _handle(
 }
 
 Future<Equipo> _readEquipment(HttpRequest request, {int? id}) async {
+  final data = await _readJson(request);
+  for (final key in ['codigo', 'nombre', 'categoria', 'ubicacion']) {
+    final value = data[key];
+    if (value is! String || value.trim().isEmpty) throw const FormatException();
+    data[key] = value.trim();
+  }
+  return Equipo.fromMap({'estado': Equipo.disponible, ...data, 'id': id});
+}
+
+Future<Map<String, Object?>> _readJson(HttpRequest request) async {
   final bytes = <int>[];
   await for (final chunk in request.timeout(const Duration(seconds: 10))) {
     if (bytes.length + chunk.length > 65536) {
@@ -101,10 +128,5 @@ Future<Equipo> _readEquipment(HttpRequest request, {int? id}) async {
   }
   final data = jsonDecode(utf8.decode(bytes));
   if (data is! Map<String, Object?>) throw const FormatException();
-  for (final key in ['codigo', 'nombre', 'categoria', 'ubicacion']) {
-    final value = data[key];
-    if (value is! String || value.trim().isEmpty) throw const FormatException();
-    data[key] = value.trim();
-  }
-  return Equipo.fromMap({'estado': Equipo.disponible, ...data, 'id': id});
+  return data;
 }

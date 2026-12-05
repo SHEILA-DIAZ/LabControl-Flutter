@@ -26,6 +26,7 @@ class EquipmentDetailScreen extends StatefulWidget {
 
 class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
   late Future<Equipo?> _equipo;
+  bool _cambiandoEstado = false;
 
   @override
   void initState() {
@@ -57,6 +58,29 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
       id: widget.id,
     );
     if (mounted && eliminado) Navigator.of(context).pop();
+  }
+
+  Future<void> _cambiarEstado(Equipo equipo, String estado) async {
+    if (_cambiandoEstado) return;
+    setState(() => _cambiandoEstado = true);
+    String mensaje;
+    try {
+      final cambio = await widget.database.cambiarEstado(
+        widget.id,
+        equipo.estado,
+        estado,
+      );
+      mensaje = cambio
+          ? 'Estado actualizado.'
+          : 'El equipo cambió. Revisa su estado.';
+      if (mounted) _recargar();
+    } catch (_) {
+      mensaje = 'No se pudo cambiar el estado. Inténtalo de nuevo.';
+    }
+    if (!mounted) return;
+    setState(() => _cambiandoEstado = false);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(mensaje)));
   }
 
   @override
@@ -165,13 +189,15 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
                       ),
                       const SizedBox(height: 20),
                       FilledButton.icon(
-                        onPressed: () => _editar(equipo),
+                        onPressed: _cambiandoEstado
+                            ? null
+                            : () => _editar(equipo),
                         icon: const Icon(Icons.edit_outlined),
                         label: const Text('Editar'),
                       ),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
-                        onPressed: _eliminar,
+                        onPressed: _cambiandoEstado ? null : _eliminar,
                         style: OutlinedButton.styleFrom(
                           foregroundColor: theme.colorScheme.error,
                           minimumSize: const Size(48, 48),
@@ -179,6 +205,38 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> {
                         icon: const Icon(Icons.delete_outline),
                         label: const Text('Eliminar'),
                       ),
+                      const SizedBox(height: 24),
+                      const SectionHeading(
+                        title: 'Operaciones del laboratorio',
+                        icon: Icons.swap_horiz_rounded,
+                      ),
+                      if (equipo.estado == Equipo.disponible) ...[
+                        OutlinedButton(
+                          onPressed: _cambiandoEstado
+                              ? null
+                              : () => _cambiarEstado(equipo, Equipo.prestado),
+                          child: const Text('Registrar préstamo'),
+                        ),
+                        OutlinedButton(
+                          onPressed: _cambiandoEstado
+                              ? null
+                              : () => _cambiarEstado(
+                                  equipo,
+                                  Equipo.mantenimiento,
+                                ),
+                          child: const Text('Enviar a mantenimiento'),
+                        ),
+                      ] else
+                        OutlinedButton(
+                          onPressed: _cambiandoEstado
+                              ? null
+                              : () => _cambiarEstado(equipo, Equipo.disponible),
+                          child: Text(
+                            equipo.estado == Equipo.prestado
+                                ? 'Registrar devolución'
+                                : 'Finalizar mantenimiento',
+                          ),
+                        ),
                     ],
                   ),
                 ),

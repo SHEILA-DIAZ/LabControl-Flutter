@@ -1,8 +1,10 @@
 import 'package:path/path.dart' as path;
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common/sqlite_api.dart';
 
 import '../data/equipment_repository.dart';
 import '../models/equipo.dart';
+import 'database_factory.dart'
+    if (dart.library.ui) 'database_factory_flutter.dart';
 
 class DatabaseHelper implements EquipmentRepository {
   DatabaseHelper({this._factory, this._databasePath});
@@ -23,6 +25,7 @@ class DatabaseHelper implements EquipmentRepository {
       });
 
   /// Deja que SQLite genere el ID y propaga los errores de restricciones.
+  @override
   Future<int> insertarEquipo(Equipo equipo) async {
     final db = await database;
     final valores = equipo.toMap()..remove('id');
@@ -33,12 +36,14 @@ class DatabaseHelper implements EquipmentRepository {
     );
   }
 
+  @override
   Future<List<Equipo>> obtenerEquipos() async {
     final db = await database;
     final filas = await db.query(tablaEquipos, orderBy: 'id ASC');
     return filas.map(Equipo.fromMap).toList();
   }
 
+  @override
   Future<Equipo?> obtenerEquipoPorId(int id) async {
     final db = await database;
     final filas = await db.query(
@@ -50,6 +55,7 @@ class DatabaseHelper implements EquipmentRepository {
   }
 
   /// Propaga los errores de restricciones sin modificar la fila existente.
+  @override
   Future<int> actualizarEquipo(Equipo equipo) async {
     final id = equipo.id;
     if (id == null) {
@@ -67,13 +73,26 @@ class DatabaseHelper implements EquipmentRepository {
     );
   }
 
+  @override
   Future<int> eliminarEquipo(int id) async {
     final db = await database;
     return db.delete(tablaEquipos, where: 'id = ?', whereArgs: [id]);
   }
 
+  @override
+  Future<bool> cambiarEstado(int id, String anterior, String nuevo) async {
+    final db = await database;
+    return await db.update(
+          tablaEquipos,
+          {'estado': nuevo},
+          where: 'id = ? AND estado = ?',
+          whereArgs: [id, anterior],
+        ) ==
+        1;
+  }
+
   Future<Database> _abrir() async {
-    final factory = _factory ?? databaseFactory;
+    final factory = _factory ?? defaultDatabaseFactory;
     final ruta =
         _databasePath ??
         path.join(await factory.getDatabasesPath(), nombreArchivo);

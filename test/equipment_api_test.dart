@@ -101,4 +101,41 @@ void main() {
     }
     expect(await client.obtenerEquipos(), isEmpty);
   });
+
+  test('gestiona préstamos y mantenimiento sin sobrescribir cambios', () async {
+    final id = await client.insertarEquipo(equipo);
+    expect(
+      await client.cambiarEstado(id, Equipo.disponible, Equipo.prestado),
+      isTrue,
+    );
+    expect(
+      await client.cambiarEstado(id, Equipo.disponible, Equipo.mantenimiento),
+      isFalse,
+    );
+    await expectLater(
+      client.cambiarEstado(id, Equipo.prestado, Equipo.mantenimiento),
+      throwsA(
+        isA<EquipmentApiException>().having(
+          (error) => error.status,
+          'status',
+          400,
+        ),
+      ),
+    );
+    expect(
+      await client.cambiarEstado(id, Equipo.prestado, Equipo.disponible),
+      isTrue,
+    );
+    expect(
+      await client.cambiarEstado(id, Equipo.disponible, Equipo.mantenimiento),
+      isTrue,
+    );
+    await stop();
+    await start();
+    expect((await client.obtenerEquipoPorId(id))!.estado, Equipo.mantenimiento);
+    expect(
+      await client.cambiarEstado(id, Equipo.mantenimiento, Equipo.disponible),
+      isTrue,
+    );
+  });
 }
